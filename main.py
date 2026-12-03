@@ -17,18 +17,20 @@ from pathlib import Path
 import os
 
 ENTRY = "Build. Compete. Earn USDC. make.fun."
+MAX_CHARS = 140
 
 
 def validate(text: str) -> None:
-    """Check text against the RULES gate: 1-140 chars, non-blank, one line."""
-    assert 1 <= len(text) <= 140, f"entry must be 1-140 chars, got {len(text)}"
-    assert text and not text.isspace()
+    """Gate from RULES.txt: length within 1..MAX_CHARS, non-blank, one line."""
+    assert 1 <= len(text) <= MAX_CHARS, f"entry must be 1-{MAX_CHARS} chars, got {len(text)}"
+    assert text.strip(), "entry must not be blank"
     assert "\n" not in text and "\r" not in text, "entry must be a single line"
 
 
 def main() -> None:
     text = ENTRY.strip()
     validate(text)
+    # Output location: $MAKEFUN_OUTPUT_DIR when set, else the RULES default.
     out_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     out = out_dir / "entry.txt"
     out.parent.mkdir(parents=True, exist_ok=True)
